@@ -26,28 +26,43 @@ function bloom(x,y,r){
  })})
 }
 function head(happy,blink,k){
- for(let d of [-1,1])group(d*24,-20,d*.28,1,()=>{
+ for(let d of [-1,1])group(d*(24-6*k)+5*k,-20-2*k,d*.28+.17*k,1-(d>0?.38:0)*k,()=>{
  path('M-13 6 Q-8 -13 0 -15 Q9 -16 12 7Z',milk,ink,2);
  path('M-8 3 Q0 -20 8 3Z','#bc5940',null)})
  path('M-36 0 C-36 -36 35 -38 36 0 L39 6 L35 6 L37 11 Q26 27 0 26 Q-26 27 -37 11 L-35 6 L-39 6Z',fur,ink,2);
  for(let d of [-1,1]){
- c.save();c.scale(d,1);
+ // Turn the face as a unit. The far eye disappears behind the bridge of the nose.
+ const far=d>0,side=far?1-k*.94:1;
+ c.save();c.translate(21*k,0);c.scale(d*side,1);
+ c.globalAlpha=far?1-k:1;
  path('M5 14 Q18 11 30 -8 Q31 2 36 8 Q23 25 6 23Z',milk,null);
  path('M9 -9 Q13 -22 23 -12 Q21 -8 9 -9',milk,null);
  oval(23,10,5,2.7,'#ff9c97',null);
- if(happy||blink)group(d*6*k,-3*k,0,1,()=>path('M8 4 Q14 -4 19 4',null,ink,2.5));
+ if(happy||blink)group(-3*k,-3*k,0,1,()=>path('M8 4 Q14 -4 19 4',null,ink,2.5));
  else{oval(14,2,4.9,6.1,'#30151c',null);oval(12.6,0,1.9,2,'white',null);oval(15.6,4,1,1,'white',null)}
  c.restore()}
- group(32*k,1*k,0,1,()=>{oval(0,13,13,10,milk,null);oval(0,8,4,2.7,ink,null);
- if(k>.6)path('M-1 12 Q8 13 3 16 Q8 18 0 19',null,ink,1.8);else path('M-5 13 Q0 16 5 13 Q0 24 -5 13',pink,ink,1.3)})
+ const purse=clamp((k-.39)/.23);
+ group(28*k,-3*k,0,1,()=>{
+ oval(0,13,13,10,milk,k>.01?'rgba(64,29,32,'+clamp((k-.77)*4)+')':null,1.5);
+ oval(-3*k,13,13,10,milk,null);
+ oval(6*k,8,4,2.7,ink,null);
+ // Keep the mouth attached to the muzzle through the turn.
+ const p=purse;
+ c.beginPath();c.moveTo(-5+12*p,13);
+ c.quadraticCurveTo(13*p,16-3*p,5+5*p,13+2*p);
+ c.quadraticCurveTo(13*p,24-7*p,-5+12*p,13+4*p);
+ c.fillStyle=pink;c.fill();c.strokeStyle=ink;c.lineWidth=1.4;c.stroke();
+ })
 }
 let kissAt=-100,queued=false;
 function draw(t){
  c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,340,180);c.lineJoin=c.lineCap='round';
  const ease=(a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},arc=(a,b)=>sin(PI*clamp((t-a)/(b-a)));
  const u=t-kissAt,beat=(a,b)=>ease(kissAt+a,kissAt+b);
- const kiss=beat(.12,.89)-beat(1.4,2.38),blush=beat(.69,1.12)-beat(2.12,3.37);
- const rest=ease(17,19.35),wrap=ease(17.35,19.7),nest=rest*(1-kiss);
+ const kiss=beat(.18,.96)-beat(1.37,2.32),blush=beat(.86,1.34)-beat(2.22,3.2);
+ const turn=beat(.05,.85)-beat(1.48,2.46),snuggle=beat(.67,1.05)-beat(1.49,2.13);
+ const tuck=beat(.06,.83)-beat(1.62,2.5);
+ const rest=ease(17,19.35),nest=rest*(1-tuck);
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
  const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
  const sit=ease(7.62,8.41),seat=ease(7.76,8.56),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
@@ -59,18 +74,18 @@ function draw(t){
  const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
  const drop=(lower+dip+.48*breath)/.45;
  const shoulderX=px+17+7*kiss,shoulderY=py-39+crouch;
- const kHandX=kx+14*Math.max(rest,kiss)-22-14*take+8*give,kHandY=ky+8*Math.max(rest,kiss)-37+lower-4*take+3*give+dip+.48*breath-2*hop;
+ const kHandX=kx+14*rest+(17-14*rest)*tuck-22-14*take+8*give,kHandY=ky+8*rest+2*tuck-37+lower-4*take+3*give+dip+.48*breath-2*hop;
  const handX=6*kiss+mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
  const grip=ease(4.07,4.5);
  const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
  for(const x of [px,kx])oval(x,164,30,4,'#84385426',null);
  // The tail follows the hips with a delayed swing.
- group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1-ease(17.35,18.17),()=>{
+ group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1,()=>{
  const d=new Path2D('M0 0 Q-53 0 -48 -34 Q-46 -49 -35 -38 Q-24 -16 0 -19Z');
  paint(d,fur);c.save();c.clip(d);
  path('M-44 -19 L-26 -30 M-34 -7 L-19 -21 M-17 -1 L-10 -21',null,'#a44324',7);c.restore();paint(d,null,ink)
  });
- group(px,py,.31*kiss,1,()=>{
+ group(px,py,.13*kiss,1,()=>{
  if(kiss>0)oval(3,-34,18*kiss,13*kiss,fur,null);
  oval(0,-29+sit*10,24+sit*2,26-sit*6,fur);
  oval(1,-25+sit*9,15,17-sit*4,milk,null);
@@ -90,15 +105,15 @@ function draw(t){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
  arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
- const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(22-5*rest)-3*arc(kissAt,kissAt+.35),py-70+crouch+breath*.9+lean*3-4*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.12*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,kiss));
+ const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
  if(!cuddle)pandaFace();
  // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
  const stepA=ease(.87,1.35),stepB=ease(1.35,1.83);
- const tip=-.23*nest+.1*kiss-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
+ const tip=-.23*nest+.16*snuggle-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
  const blinkTime=t>8.8?(t-8.8)%4.65:t-.36;
  const blink=clamp(Math.min(blinkTime/.105,(.32-blinkTime)/.11));
  const joy=ease(5,5.18)-ease(5.84,6.04);
- const eye=Math.round(4*Math.max(rest,beat(.55,.86)-beat(1.68,2.17),blink,joy,arc(7.85,8.42)));
+ const eye=Math.round(4*Math.max(rest,beat(.7,.91)-beat(1.68,2.04),blink,joy,arc(7.85,8.42)));
  const sprite=images.idle;
  function piece(mask){
  c.save();c.clip(new Path2D(mask));c.drawImage(sprite,0,0,252,287,0,0,252,287);c.restore()
@@ -140,32 +155,15 @@ function draw(t){
  })
  });
  if(cuddle)pandaFace();
- bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+.86*Math.max(kiss,rest));
+ bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+.86*rest+(1.57-.86*rest)*tuck);
  oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
  oval(kHandX,kHandY,6.7,6.6,'white','#130f12',1.9);
  for(let j=0;j<6;j++){
  let u=clamp((t-4.6-j*.14)/1.55);if(u>0&&u<1)heart(172+(j%2?1:-1)*(10+j*4)*u,102-79*u,.56*sin(PI*u),.2*sin(j))
  }
- // Sweep the striped tail across their laps, starting at the hip.
- if(wrap>0){
- const v=ease(17.58,19.7),length=120*v;
- const tailPoint=q=>[px-20+length*q,151+12*sin(q*PI)*v-12*q**4*v+1.2*sin(2*t-q*3)*q];
- const stripe=(a,b,w,color)=>{
- c.beginPath();
- for(let j=0;j<=28;j++){const p=tailPoint(mix(a,b,j/28));c.lineTo(...p)}
- c.lineWidth=w;c.strokeStyle=color;c.stroke()
- };
- const width=18*ease(17.58,18.33);
- if(width>0){
- stripe(0,1,width*1.18,ink);stripe(0,1,width,fur);
- c.lineCap='butt';
- for(let j=0;j<4;j++)stripe(.06+j*.24,.17+j*.24,width,'#ac4829');
- c.lineCap='round'
- }
- }
- if(u>.82&&u<2.7)for(let i=0;i<3;i++){
- const q=clamp((u-.82-i*.16)/1.48);
- if(q>0&&q<1)heart(184+(i-1)*26*q,89-74*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
+ if(u>.94&&u<2.8)for(let i=0;i<3;i++){
+ const q=clamp((u-.94-i*.16)/1.48);
+ if(q>0&&q<1)heart(183-5*rest+(i-1)*23*q,83-66*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
  }
  if(t>8.15)heart(170,56-25*ease(8.15,9.24)+2*sin(t*2.5),ease(8.15,8.82)*(1+.06*sin(t*5)));
 }
@@ -216,7 +214,7 @@ function tap(e){
  }
  if(!e.detail||x>rect.width*.19&&x<rect.width*.81){
    if(time<9.2)queued=true;
-   else if(time-kissAt>2.5)kissAt=time;
+   else if(time-kissAt>3.2)kissAt=time;
    return
  }
  if(time>=9.2){
