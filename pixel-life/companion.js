@@ -1,116 +1,153 @@
 (()=>{
- 'use strict';
- const stage=document.getElementById('pixel-life-stage'),rig=document.getElementById('pixel-life-rig'),canvas=document.getElementById('pixel-life-character');
- if(!stage||!canvas)return;
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const W=252,H=287,COLS=8;
- const specs={idle:[60,24],walk:[36,24],happy:[26,26],jump:[30,28],blink:[10,22],curious:[32,24],stretch:[26,24]};
- const images=new Map(),loading=new Map(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const assetRoot=new URL('.',document.currentScript.src);
- const still=()=>reduce.matches||document.documentElement.classList.contains('still');
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const rand=(a,b)=>a+Math.random()*(b-a);
- let state='idle',elapsed=0,delay=2.3,dir=1,x=0,active=false,raf=0,last=0,drawn='',initialized=false,queuedHappy=false,lastTap=-Infinity;
- const maxX=()=>Math.max(0,stage.clientWidth-rig.offsetWidth-8);
- function load(key){
-   if(images.has(key))return Promise.resolve(true);
-   if(loading.has(key))return loading.get(key);
-   const p=new Promise(resolve=>{
-     const img=new Image();
-     img.onload=()=>{images.set(key,img);resolve(true)};
-     img.onerror=()=>resolve(false);
-     img.src=new URL(key+'.webp',assetRoot).href;
-   });
-   loading.set(key,p);return p;
+const stage=document.getElementById('pixel-life-stage'),rig=document.getElementById('pixel-life-rig'),canvas=document.getElementById('pixel-life-character'),c=canvas.getContext('2d');
+const root=new URL('.',document.currentScript.src),images={},reduce=matchMedia('(prefers-reduced-motion: reduce)');
+stage.style.cssText='height:auto;aspect-ratio:340/180;width:min(100%,380px)';
+rig.style.cssText='inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none';
+canvas.width=1020;canvas.height=540;
+canvas.style.cssText='transform:none;position:relative;background:linear-gradient(transparent,transparent)';
+canvas.setAttribute('aria-label','Rafi and Aarya • Replay the flower scene');
+const style=document.createElement('style');style.textContent='#pixel-life-rig:before,#pixel-life-stage:before{display:none}';document.head.append(style);
+const {sin,cos,PI}=Math,TAU=2*PI,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,x)=>a+(b-a)*x;
+const ink='#401d20',fur='#f1823d',dark='#663127',milk='#fff2dc',pink='#ea477d';
+function group(x,y,r,s,fn){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);fn();c.restore()}
+function paint(p,f,l=ink,w=1.65){if(f){c.fillStyle=f;c.fill(p)}if(l){c.strokeStyle=l;c.lineWidth=w;c.stroke(p)}}
+function path(d,...a){paint(new Path2D(d),...a)}
+function oval(x,y,w,h,...a){const p=new Path2D();p.ellipse(x,y,w,h,0,0,TAU);paint(p,...a)}
+function heart(x,y,s,r=0){
+ group(x,y,r,s,()=>{path('M0 7 C-20 -5 -6 -14 0 -6 C6 -14 20 -5 0 7','#ff729c','#c63669',1.4);oval(-4,-5,1.6,1,'white',null)})
+}
+function bloom(x,y,r){
+ group(x,y,r,1,()=>{
+ path('M0 7 Q-2 -8 0 -24',null,'#356b47',2.6);
+ path('M0 -5 Q-10 -5 -10 -15 Q-1 -14 0 -5 M0 -10 Q2 -18 9 -17 Q8 -10 0 -10','#83b765','#356b47',1);
+ group(0,-25,-r*.45,1,()=>{
+ for(let i=0;i<7;i++)group(0,0,TAU*i/7,1,()=>oval(0,-5.4,3.7,5,'#ff97b3','#983250',1));
+ oval(0,0,4,4,'#ffdb6e','#983250',1);oval(-1,-1,1.4,1,'#fff5be',null)
+ })})
+}
+function head(happy,blink){
+ for(let d of [-1,1])group(d*24,-20,d*.28,1,()=>{
+ path('M-13 6 Q-8 -13 0 -15 Q9 -16 12 7Z',milk,ink,2);
+ path('M-8 3 Q0 -20 8 3Z','#bc5940',null)})
+ path('M-36 0 C-36 -36 35 -38 36 0 L39 6 L35 6 L37 11 Q26 27 0 26 Q-26 27 -37 11 L-35 6 L-39 6Z',fur,ink,2);
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1);
+ path('M5 14 Q18 11 30 -8 Q31 2 36 8 Q23 25 6 23Z',milk,null);
+ path('M9 -9 Q13 -22 23 -12 Q21 -8 9 -9',milk,null);
+ oval(23,10,5,2.7,'#ff9c97',null);
+ if(happy||blink)path('M8 4 Q14 -4 19 4',null,ink,2.5);
+ else{oval(14,2,4.9,6.1,'#30151c',null);oval(12.6,0,1.9,2,'white',null);oval(15.6,4,1,1,'white',null)}
+ c.restore()}
+ oval(0,13,13,10,milk,null);oval(0,8,4,2.7,ink,null);
+ path('M-5 13 Q0 16 5 13 Q0 24 -5 13',pink,ink,1.3)
+}
+function draw(t){
+ c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,340,180);c.lineJoin=c.lineCap='round';
+ const ease=(a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},arc=(a,b)=>sin(PI*clamp((t-a)/(b-a)));
+ const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
+ const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
+ const sit=ease(7.62,8.32),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
+ const leanOffer=arc(3.1,5.5),px=-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
+ const kx=211+3*ease(1,1.8)-3*join-3*leanOffer,ky=164-arc(6.45,7.52)*3;
+ const crouch=13*sit+3*arc(7.56,8.03),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
+ const shoulderX=px+17,shoulderY=py-39+crouch;
+ const kHandX=kx-22-14*take+8*give,kHandY=ky-37+crouch-4*take+3*give;
+ const handX=mix(px+27+21*offer,px+23,give),handY=py-38+crouch-6*offer+9*give+sin(phase)*2*steps;
+ const grip=ease(4.07,4.5);
+ const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
+ for(const x of [px,kx])oval(x,164,30,4,'#84385426',null);
+ // The tail follows the hips with a delayed swing.
+ group(px-14,py-15,-.24+.13*sin(t*3)+steps*.11*cos(phase),1,()=>{
+ const d=new Path2D('M0 0 Q-53 0 -48 -34 Q-46 -49 -35 -38 Q-24 -16 0 -19Z');
+ paint(d,fur);c.save();c.clip(d);
+ path('M-44 -19 L-26 -30 M-34 -7 L-19 -21 M-17 -1 L-10 -21',null,'#a44324',7);c.restore();paint(d,null,ink)
+ });
+ group(px,py,0,1,()=>{
+ oval(0,-29+sit*6,24,26-sit*5,fur);
+ oval(1,-25+sit*5,15,17-sit*3,milk,null);
+ for(const d of [-1,1]){
+ const step=d*sin(phase)*steps,lift=Math.max(0,d*cos(phase))*steps;
+ group(d*(11+sit*5)+step*7,-7-lift*6,step*.26,1,()=>{
+ oval(0,-3,9,10,dark);oval(1,1,9,5.5,dark,ink,1.4);
+ if(sit>.05)oval(0,-3,5*sit,4*sit,'#ef9c89',null)
+ })}
+ group(-18,-35+crouch,-.34+.3*steps*cos(phase),1,()=>oval(0,5,7,12,dark))
+ });
+ function arm(x,y,u,v,color,w,border){
+ c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
- function put(){rig.style.setProperty('--x',x+'px');rig.style.setProperty('--facing',dir)}
- function draw(){
-   const key=images.has(state)?state:'idle',img=images.get(key);if(!img)return;
-   const [frames,fps]=specs[key],raw=still()?0:Math.floor(elapsed*fps);
-   const i=key==='idle'||key==='walk'?raw%frames:Math.min(raw,frames-1),id=key+':'+i;
-   if(id===drawn)return;
-   ctx.clearRect(0,0,W,H);
-   ctx.drawImage(img,(i%COLS)*W,Math.floor(i/COLS)*H,W,H,0,0,W,H);
-   drawn=id;rig.classList.add('ready');
+ arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
+ group(px+2+lean*5+cuddle*6,py-70+crouch+breath*.9+lean*3,tilt+.035*sin(phase)*steps+.025*breath,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992));
+ // Keep the original PixelLife frames and fold the legs behind the skirt when seated.
+ const state=t>5&&t<6?'happy':t>1&&t<1.8||t>6.45&&t<7.52?'walk':t>2&&t<3.33?'curious':t>8.9&&(t-8.9)%4.6<.45?'blink':'idle';
+ const [count,fps,base]={idle:[60,24,0],walk:[36,24,t<2?1:6.45],happy:[26,26,5],curious:[32,24,2],blink:[10,22,8.9+4.6*Math.floor((t-8.9)/4.6)]}[state];
+ const i=Math.floor((t-base)*fps)%count,src=images[state],sx=i%8*252,sy=Math.floor(i/8)*287;
+ group(kx,ky,0,.45,()=>{
+ if(sit>0)oval(0,-20,53*sit,18*sit,"#38303a","#151019",4* sit);
+ if(sit>0)for(const d of [-1,1]){
+ group(d*(42+sit*8),-24,d*.25,sit,()=>{oval(0,0,23,21,'#353036','#100e11',4);oval(0,5,17,10,'#665b64','#141016',3)})}
+ c.globalAlpha=1-sit;c.drawImage(src,sx,sy+223,252,50,-126,-50+crouch/.45,252,50-crouch/.45);
+ c.globalAlpha=1;c.drawImage(src,sx,sy,252,224,-126,-273+crouch/.45,252,224)
+ });
+ if(take>0)arm(kx-22,ky-37+crouch,kHandX,kHandY,'white',10,'#171115');
+ bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3));
+ oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
+ if(take>0)oval(kHandX+1,kHandY,6.7*take,6.6*take,'white','#130f12',1.7*take);
+ for(let j=0;j<6;j++){
+ let u=clamp((t-4.6-j*.14)/1.55);if(u>0&&u<1)heart(172+(j%2?1:-1)*(10+j*4)*u,102-79*u,.56*sin(PI*u),.2*sin(j))
  }
- function setState(next,seconds){
-   state=images.has(next)?next:'idle';elapsed=0;
-   delay=seconds??(specs[state][0]/specs[state][1]);drawn='';
+ if(t>8.15)heart(170,56-25*ease(8.15,9.24)+2*sin(t*2.5),ease(8.15,8.82)*(1+.06*sin(t*5)));
+}
+// Playback
+let time=0,last=0,frame=0,visible=false,ready=false,restarting=false;
+const still=()=>reduce.matches||document.documentElement.classList.contains('still');
+function tick(now){
+ time+=last?Math.min(.06,(now-last)/1000):0;
+ last=now;draw(time);frame=requestAnimationFrame(tick);
+}
+function sync(){
+ cancelAnimationFrame(frame);last=0;
+ if(!ready||!visible||document.hidden||restarting)return;
+ if(still())draw(10);else frame=requestAnimationFrame(tick);
+ rig.classList.add('ready');
+}
+function load(name){
+ return new Promise(resolve=>{
+ const img=new Image();
+ img.onload=()=>{images[name]=img;resolve()};
+ img.onerror=()=>resolve();
+ img.src=new URL(name+'.webp',root);
+ });
+}
+const preload=new IntersectionObserver(async entries=>{
+ if(!entries.some(e=>e.isIntersecting))return;
+ preload.disconnect();
+ const names=['idle','curious','happy','blink','walk'];
+ await Promise.all(names.map(load));
+ if(!images.idle)return;
+ for(const name of names)if(!images[name])images[name]=images.idle;
+ ready=true;sync();
+},{rootMargin:'400px'});
+preload.observe(stage);
+new IntersectionObserver(entries=>{
+ visible=entries.at(-1).intersectionRatio>=.55;sync();
+},{threshold:[0,.55]}).observe(stage);
+document.addEventListener('visibilitychange',sync);
+reduce.addEventListener('change',sync);
+new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+function tap(e){
+ if(!ready||still()||restarting)return;
+ const rect=canvas.getBoundingClientRect(),x=e.detail?e.clientX-rect.left:rect.width/2;
+ for(let i=-2;i<=2;i++){
+ const h=document.createElement('span');h.className='pet-heart';h.textContent='♥';h.setAttribute('aria-hidden','true');
+ h.style.cssText='--start:'+(x+i*6-7)+'px;--drift:'+i*16+'px;--rot:'+i*12+'deg;--color:'+(i%2?'#f681aa':'#d44272')+';--size:'+(18-Math.abs(i)*3)+'px;animation-delay:'+Math.abs(i)*.06+'s';
+ stage.append(h);setTimeout(()=>h.remove(),1100);
  }
- function idle(){setState('idle',rand(1.9,4.6))}
- function choose(){
-   if(state==='jump'&&queuedHappy){queuedHappy=false;setState('happy');return}
-   if(state!=='idle'){idle();return}
-   let options=['walk','walk','blink','curious','stretch'].filter(k=>images.has(k));
-   const choice=options[Math.floor(Math.random()*options.length)]||'idle';
-   if(choice==='walk'){
-     if(x<maxX()*.2)dir=1;else if(x>maxX()*.8)dir=-1;
-     else if(Math.random()<.35)dir*=-1;
-     setState('walk',rand(1.2,2.8));
-   }else if(choice==='idle')idle();else setState(choice);
+ if(time>=9.2){
+ restarting=true;rig.classList.remove('ready');sync();
+ setTimeout(()=>{time=0;restarting=false;sync()},270);
  }
- function frame(now){
-   raf=0;if(!active||document.hidden)return;
-   const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
-   if(still()){
-     state='idle';elapsed=0;queuedHappy=false;draw();return;
-   }
-   elapsed+=dt;
-   if(state==='walk'){
-     const target=x+dir*38*dt,limit=maxX();
-     x=clamp(target,8,Math.max(8,limit));
-     if(target<8||target>limit){if(limit>8)dir*=-1;idle()}
-     put();
-   }
-   if(elapsed>=delay)choose();
-   draw();raf=requestAnimationFrame(frame);
- }
- function sync(){
-   if(raf)cancelAnimationFrame(raf);raf=0;last=0;
-   if(active&&!document.hidden)raf=requestAnimationFrame(frame);
- }
- async function activate(){
-   if(!initialized){
-     initialized=true;x=maxX()/2;put();
-     await load('idle');draw();
-     if(!still())for(const k of Object.keys(specs))if(k!=='idle')load(k);
-   }
-   sync();
- }
- function hearts(){
-   if(still())return;
-   for(let i=0;i<5;i++){
-     const h=document.createElement('span');h.className='pet-heart';h.textContent='♥';h.setAttribute('aria-hidden','true');
-     h.style.setProperty('--start',(x+rig.offsetWidth/2+rand(-20,20))+'px');
-     h.style.setProperty('--drift',rand(-50,50)+'px');h.style.setProperty('--rot',rand(-40,40)+'deg');
-     h.style.setProperty('--size',rand(13,23)+'px');h.style.setProperty('--color',['#df6991','#f49dbb','#b33a69'][i%3]);
-     stage.append(h);h.addEventListener('animationend',()=>h.remove(),{once:true});setTimeout(()=>h.remove(),1100);
-   }
- }
- async function tap(){
-   if(!initialized||still()||performance.now()-lastTap<180)return;
-   lastTap=performance.now();hearts();
-   await Promise.all([load('jump'),load('happy')]);
-   if(!active||still())return;
-   if(state==='jump'||state==='happy')return;
-   queuedHappy=images.has('jump')&&images.has('happy');
-   setState(images.has('jump')?'jump':'happy');
-   sync();
- }
- canvas.addEventListener('click',tap);
- canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
- function resize(){x=initialized?clamp(x,0,maxX()):maxX()/2;put()}
- if('ResizeObserver'in window)new ResizeObserver(resize).observe(stage);
- else addEventListener('resize',resize,{passive:true});
- function preference(){
-   if(!still()&&initialized)for(const k of Object.keys(specs))load(k);
-   if(still()){stage.querySelectorAll('.pet-heart').forEach(h=>h.remove());idle()}
-   sync();
- }
- new MutationObserver(preference).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
- reduce.addEventListener?.('change',preference);
- document.addEventListener('visibilitychange',sync);
- if('IntersectionObserver'in window){
-   new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(active)activate();else sync()},{threshold:.01}).observe(stage);
- }else{active=true;activate()}
+}
+canvas.addEventListener('click',tap);
+canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)canvas.click()}});
 })();
