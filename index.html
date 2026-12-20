@@ -306,6 +306,15 @@ main{display:grid;grid-template-columns:43% 57%;background:var(--paper)}
 .night #our-time{color:#812946}
 .night #mines .sweep{color:#772240}
 @media(min-width:760px){.night .masthead{background:transparent}}
+</style><style>.secret-stage{position:fixed;z-index:11000;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,460px);aspect-ratio:1;container-type:inline-size;pointer-events:none;user-select:none;display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#8a275f77,transparent)}
+.secret-stage>i,.secret-stage>b{position:absolute;left:50%;top:50%;width:1em;height:1em;text-align:center;line-height:1;margin:-.5em;font-size:5cqw;font-style:normal;text-shadow:0 2px 5px #ce316e}
+.secret-stage>b{font-size:15cqw;color:#fff8c9;text-shadow:0 0 8px white,0 0 20px #f44582}
+.secret-name,.six-seven{font:1000 22cqw/1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:-.07em;color:#ef668f;-webkit-text-stroke:2.3cqw #ffefe6;paint-order:stroke fill;filter:drop-shadow(0 1.4cqw #ac365f) drop-shadow(0 6px 12px #6d134564)}
+.secret-name{transform:rotate(-6deg);font-style:italic;padding-right:.09em}
+.six-seven{display:flex;gap:6cqw;font-size:32cqw;letter-spacing:0;text-align:center}
+.six-seven span:last-child{color:#ab72da}
+.six-seven i{display:block;font:normal 17cqw/1 system-ui;-webkit-text-stroke:0;margin-top:-.03em}
+.six-seven span:last-child i{transform:scaleX(-1)}
 </style></head>
 <body><a class="skip" href="#tracklist">Skip to tracklist</a><div class="page"><header class="masthead"><a class="brand" href="#top" aria-label="AR-Q home"><img src="logo.webp" alt="AR-Q" width="46" height="46"><span>AR-Q<span class="brand-sub">DIGITAL BOOKLET</span></span></a><button type="button" id="sky-toggle" aria-label="Switch to night mode"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><path fill="currentColor" stroke="none" d="M17 2L18 6L22 7L18 8L17 12L16 8L12 7L16 6Z"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button id="motion" type="button" aria-label="Pause animations">Ⅱ</button><button class="share" aria-label="Share tracklist" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg><span>Share</span></button></header><script>(()=>{
  const root=document.documentElement,button=document.getElementById('sky-toggle');
@@ -511,7 +520,7 @@ function paintReward(c,t){
    c.fillStyle=['#d73366','#ff91b2','#f75087','#ffb3cc','#bc2856'][i%5];c.fill(dot);c.restore();
  }
 }
-function refresh(){$('all-loved').hidden=mode!=='saved'||saved.size!==TRACKS.length;let count=0;const q=normalize($('search').value.trim()).replace(/^rafi$/i,'');for(const row of rows){const t=TRACKS[Number(row.dataset.n)-1];const isSaved=saved.has(t.n);const heart=row.querySelector('.heart');heart.setAttribute('aria-pressed',String(isSaved));heart.setAttribute('aria-label',`${isSaved?'Remove saved song':'Save song'}: ${t.title}`);const show=(mode==='all'||isSaved)&&normalize(`${t.n} ${t.title} ${t.artist} ${t.album}`).includes(q);row.hidden=!show;if(show)count++} $('saved-count').textContent=saved.size?String(saved.size):'';$('results').textContent=`${count} ${mode==='saved'?'SAVED ':''}${count===1?'SONG':'SONGS'}`;$('empty').hidden=count>0;$('empty-text').textContent=mode==='saved'&&!q?'Tap a heart next to a song to save it here.':'Try a different song, artist or album.';$('clear').hidden=!$('search').value;for(const f of filters){const active=f.dataset.filter===mode;f.classList.toggle('active',active);f.setAttribute('aria-pressed',String(active))}$('randomTrack').disabled=!count;$('prevTrack').disabled=$('nextTrack').disabled=count<2&&(!current||!rows[current.n-1].hidden)||!count;if(current){$('detail-save').textContent=saved.has(current.n)?'♥ Remove from saved':'♡ Save this song'}}
+function refresh(){$('all-loved').hidden=mode!=='saved'||saved.size!==TRACKS.length;let count=0;const q=normalize($('search').value.trim()).replace(/^(rafi|aarya)$/i,'');for(const row of rows){const t=TRACKS[Number(row.dataset.n)-1];const isSaved=saved.has(t.n);const heart=row.querySelector('.heart');heart.setAttribute('aria-pressed',String(isSaved));heart.setAttribute('aria-label',`${isSaved?'Remove saved song':'Save song'}: ${t.title}`);const show=(mode==='all'||isSaved)&&normalize(`${t.n} ${t.title} ${t.artist} ${t.album}`).includes(q);row.hidden=!show;if(show)count++} $('saved-count').textContent=saved.size?String(saved.size):'';$('results').textContent=`${count} ${mode==='saved'?'SAVED ':''}${count===1?'SONG':'SONGS'}`;$('empty').hidden=count>0;$('empty-text').textContent=mode==='saved'&&!q?'Tap a heart next to a song to save it here.':'Try a different song, artist or album.';$('clear').hidden=!$('search').value;for(const f of filters){const active=f.dataset.filter===mode;f.classList.toggle('active',active);f.setAttribute('aria-pressed',String(active))}$('randomTrack').disabled=!count;$('prevTrack').disabled=$('nextTrack').disabled=count<2&&(!current||!rows[current.n-1].hidden)||!count;if(current){$('detail-save').textContent=saved.has(current.n)?'♥ Remove from saved':'♡ Save this song'}}
 function toggle(n){const t=TRACKS[n-1];if(saved.has(n)){saved.delete(n);cancelCelebration();notify('Removed from saved')}else{saved.add(n);if(saved.size!==TRACKS.length)notify('Saved with love ♡');else $('toast').hidden=true}try{localStorage.setItem('arq-saved-v1',JSON.stringify([...saved]))}catch{}refresh();if(saved.size===TRACKS.length)celebrateAll()}
 const loveNotes={"2": "Your number one song on Spotify Wrapped this year.", "7": "The song you gave me.", "9": "We listened to this on the bus in Malta.", "10": "I really like this song. You put me on to it.", "13": "Yeah, the title says it all. All I want is uuu.", "20": "The song I gave to you.", "24": "You’re the prettiest girl.", "26": "Uziiii, wake uppp!", "36": "We listened to this on the bus in Malta too.", "40": "On the highway and I’m thinking that I love her.", "56": "You’re the right one, baby.", "60": "I get those goosebumps every time, yeah.", "69": "Dirty lemonadee", "75": "I know that I love youu.", "78": "It tastes sweet.", "88": "I do.", "90": "You’re all mine."};
 function showNote(n){
@@ -896,5 +905,56 @@ $('restart').onclick=reset;selectLevel(initial)
      if(e.gamma!=null&&!stage.closest('.offscreen'))foil(12+Math.max(-35,Math.min(35,e.gamma))*1.5)
    },{passive:true});
  }
+})();
+</script><script>(()=>{
+ const search=$('search');
+ let previous='',scene,expiry;
+ function clearScene(){
+   clearTimeout(expiry);scene?.remove();scene=null
+ }
+ function check(){
+   const value=search.value.trim().toLowerCase();
+   if(value===previous)return;
+   previous=value;clearScene();
+   if(value!=='aarya'&&value!=='67')return;
+   const love=value==='aarya',layer=scene=document.createElement('div');
+   layer.className='secret-stage';
+   layer.setAttribute('aria-hidden','true');
+   layer.innerHTML=love?'<div class="secret-name">Aarya</div>':'<div class="six-seven"><span>6<i>🫴</i></span><span>7<i>🫴</i></span></div>';
+   document.body.append(layer);
+   const run=moving()&&typeof layer.animate==='function';
+   expiry=setTimeout(clearScene,run?3400:1800);
+   if(!run)return;
+   layer.animate([{opacity:0},{opacity:1,offset:.09},{opacity:1,offset:.79},{opacity:0}],{duration:3350,fill:'both'});
+   if(!love){
+     [...layer.firstElementChild.children].forEach((digit,i)=>{
+       const dir=i?1:-1;
+       const wave=[0,1,-1,1,-1,1,-1,0].map((v,j)=>({
+         transform:'translateY('+v*dir*24+'px) rotate('+v*dir*9+'deg) scale('+(j===0?.3:1-v*dir*.08)+')',
+         easing:'ease-in-out'
+       }));
+       digit.animate(wave,{duration:2500,fill:'both'})
+     });
+     return
+   }
+   const name=layer.firstElementChild;
+   name.animate([{transform:'scale(.2) rotate(-15deg)',opacity:0},{transform:'scale(1.12) rotate(-3deg)',opacity:1,offset:.67},{transform:'scale(1) rotate(-6deg)',opacity:1}],{duration:720,delay:590,fill:'both'});
+   const star=document.createElement('b');star.textContent='✦';layer.append(star);
+   const trail=[];
+   for(let i=0;i<=36;i++){
+     const t=i/36,x=(t-.5)*112,y=12-35*Math.sin(Math.PI*t)-19*t;
+     const transform='translate('+x+'cqw,'+y+'cqw) rotate('+t*360+'deg)';
+     trail.push({transform,opacity:Math.min(1,t*8,(1-t)*8)});
+     const heart=document.createElement('i');
+     heart.textContent=i%3?'♥':'✧';heart.style.color=['#ffe7af','#ff86b1','#fff6fa'][i%3];
+     layer.append(heart);
+     const start='translate('+x+'cqw,'+y+'cqw)';
+     heart.animate([{transform:start+' scale(.1)',opacity:0},{transform:start+' scale(1)',opacity:1,offset:.16},{transform:'translate('+(x+8*Math.sin(i))+'cqw,'+(y+48+i%5*5)+'cqw) rotate('+(i%2?40:-40)+'deg)',opacity:0}],{duration:1820,delay:1150*t,fill:'both'})
+   }
+   star.animate(trail,{duration:1150,fill:'both'});
+ }
+ search.addEventListener('input',check);
+ for(const id of ['clear','reset'])$(id).addEventListener('click',check);
+ new MutationObserver(()=>{if(!moving())clearScene()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 })();
 </script></body></html>
