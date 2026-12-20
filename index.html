@@ -4,15 +4,23 @@
 
 .page{overflow:clip}
 .hero{background:#fbe3dd}
-.hero:before{content:"";position:absolute;inset:-12%;z-index:-2;background:repeating-radial-gradient(circle at 50% 46%,#fbe6dd 0 16px,#f7bdcc 64px,#fbe6dd 111px);animation:ripple 14s cubic-bezier(.42,0,.58,1) -1.4s infinite}
+/* Counter-rotation keeps the colour bands upright while their centre orbits. */
+.hero:before{content:"";position:absolute;inset:-18%;z-index:-2;animation:ripple 7.2s linear -1.1s infinite, swell 5.8s ease-in-out -1.1s infinite}
 @keyframes ripple{
- 0%,100%{transform:translate3d(-2%,0,0) scale(1)}
- 25%{transform:translate3d(1.8%,-1.6%,0) scale(1.14)}
- 50%{transform:translate3d(2%,1%,0) scale(1.31)}
- 75%{transform:translate3d(-1.5%,1.8%,0) scale(1.15)}
+ from{transform:rotate(0turn) translateX(min(11%,76px)) rotate(0turn)}
+ to{transform:rotate(1turn) translateX(min(11%,76px)) rotate(-1turn)}
 }
-.hero-glow:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 15% 62%,#ff79a655,transparent 58%),radial-gradient(ellipse at 89% 34%,#fff3c980,transparent 56%);animation:blush 5s ease-in-out infinite alternate}
-@keyframes blush{from{opacity:.08}to{opacity:.95}}
+@keyframes swell{
+ 0%,100%{scale:1 1.06}
+ 50%{scale:1.34 1.22}
+}
+.hero-glow:after{content:"";position:absolute;inset:-20%;background:radial-gradient(ellipse 35% 42% at 25% 52%,#ff669f99,transparent),radial-gradient(ellipse 37% 40% at 72% 44%,#fff2bdcc,transparent);animation:blush 6.4s ease-in-out -1s infinite}
+@keyframes blush{
+ 0%,100%{transform:translate3d(-12%,9%,0);opacity:.74}
+ 33%{transform:translate3d(10%,-11%,0);opacity:1}
+ 67%{transform:translate3d(12%,10%,0);opacity:.65}
+}
+.hero.offscreen .hero-glow:before{animation-play-state:paused!important}
 .hero.offscreen .hero-glow:after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.hero-glow:after{opacity:.2}}
 
@@ -74,7 +82,7 @@ body{background:#f9dee4}
 .share,#motion{height:44px;min-width:44px;border:1px solid #edc3cc;background:#fffbf7;color:#843351}
 #motion svg{width:17px;height:17px}
 .hero{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px 0 50px;background:#fbd2dc}
-.hero:before{background:repeating-radial-gradient(circle at 50% 49%,#ffede3 0 14px,#f5acc1 57px,#ffede3 104px)}
+.hero:before{background:repeating-radial-gradient(circle at 50% 49%,#fff0e5 0 10px,#f59fb9 54px,#fff0e5 100px)}
 .hero-glow{background:linear-gradient(#fff4ef 0%,#fff2ec99 12%,transparent 40%,transparent 65%,#fac6d4 98%)}
 .hero-copy{width:100%}.hero h1{width:min(69vw,33svh,314px);filter:drop-shadow(0 3px 0 #fff7)}
 .hero h1 img{width:100%;height:auto}
@@ -281,10 +289,10 @@ main{display:grid;grid-template-columns:43% 57%;background:var(--paper)}
 .night body,.night .masthead{background:#1c152e;color:#ffeef9}
 .night .page{background:var(--paper)}
 .night .hero{background:#241839}
-.night .hero:before{background:radial-gradient(ellipse at 50% 60%,#be5887 0,#733a72 33%,#433362 55%,#221735 76%);opacity:1}
+.night .hero:before{background:radial-gradient(ellipse at 50% 53%,#ca598d 0,#873e7a 22%,#503469 40%,#221735 65%);opacity:1}
 .night .hero-glow{background:linear-gradient(#1c152e,transparent 24%,transparent 74%,#271930)}
-.night .hero-glow:after{background:radial-gradient(ellipse at 19% 62%,#ff8ab42b,transparent 62%),radial-gradient(ellipse at 86% 50%,#9985ff4d,transparent 65%)}
-.night .hero-glow:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12px 20px,#fff 1px,transparent 1.6px) 0 0/83px 117px,radial-gradient(circle at 34px 55px,#ffd0eb 1.3px,transparent 2px) 0 0/147px 167px,radial-gradient(circle at 17px 37px,#fff9 .8px,transparent 1.5px) 0 0/57px 63px;animation:starlight 5s ease-in-out infinite alternate}
+.night .hero-glow:after{background:radial-gradient(ellipse 32% 36% at 28% 56%,#ff73ad91,transparent),radial-gradient(ellipse 34% 32% at 74% 43%,#9781ff99,transparent)}
+.night .hero-glow:before{z-index:1;content:"";position:absolute;inset:0;background:radial-gradient(circle at 12px 20px,#fff 1px,transparent 1.6px) 0 0/83px 117px,radial-gradient(circle at 34px 55px,#ffd0eb 1.3px,transparent 2px) 0 0/147px 167px,radial-gradient(circle at 17px 37px,#fff9 .8px,transparent 1.5px) 0 0/57px 63px;animation:starlight 5s ease-in-out infinite alternate}
 @keyframes starlight{from{opacity:.42;transform:translateY(-4px)}to{opacity:1;transform:translateY(4px)}}
 .night.still .hero-glow:before{animation:none}
 .night .sparkle{color:#ffe4a8;text-shadow:0 0 9px #ffa7c9}
