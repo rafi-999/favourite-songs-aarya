@@ -5,7 +5,7 @@ stage.style.cssText='height:auto;aspect-ratio:340/180;width:min(100%,380px)';
 rig.style.cssText='inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none';
 canvas.width=1020;canvas.height=540;
 canvas.style.cssText='transform:none;position:relative;background:linear-gradient(transparent,transparent)';
-canvas.setAttribute('aria-label','Rafi and Aarya • Replay the flower scene');
+canvas.setAttribute('aria-label','Rafi and Aarya • Tap the couple for a kiss or the space beside them to replay');
 const style=document.createElement('style');style.textContent='#pixel-life-rig:before,#pixel-life-stage:before{display:none}';document.head.append(style);
 const {sin,cos,PI}=Math,TAU=2*PI,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,x)=>a+(b-a)*x;
 const ink='#401d20',fur='#f1823d',dark='#663127',milk='#fff2dc',pink='#ea477d';
@@ -25,7 +25,7 @@ function bloom(x,y,r){
  oval(0,0,4,4,'#ffdb6e','#983250',1);oval(-1,-1,1.4,1,'#fff5be',null)
  })})
 }
-function head(happy,blink){
+function head(happy,blink,k){
  for(let d of [-1,1])group(d*24,-20,d*.28,1,()=>{
  path('M-13 6 Q-8 -13 0 -15 Q9 -16 12 7Z',milk,ink,2);
  path('M-8 3 Q0 -20 8 3Z','#bc5940',null)})
@@ -35,38 +35,43 @@ function head(happy,blink){
  path('M5 14 Q18 11 30 -8 Q31 2 36 8 Q23 25 6 23Z',milk,null);
  path('M9 -9 Q13 -22 23 -12 Q21 -8 9 -9',milk,null);
  oval(23,10,5,2.7,'#ff9c97',null);
- if(happy||blink)path('M8 4 Q14 -4 19 4',null,ink,2.5);
+ if(happy||blink)group(d*6*k,-3*k,0,1,()=>path('M8 4 Q14 -4 19 4',null,ink,2.5));
  else{oval(14,2,4.9,6.1,'#30151c',null);oval(12.6,0,1.9,2,'white',null);oval(15.6,4,1,1,'white',null)}
  c.restore()}
- oval(0,13,13,10,milk,null);oval(0,8,4,2.7,ink,null);
- path('M-5 13 Q0 16 5 13 Q0 24 -5 13',pink,ink,1.3)
+ group(32*k,1*k,0,1,()=>{oval(0,13,13,10,milk,null);oval(0,8,4,2.7,ink,null);
+ if(k>.6)path('M-1 12 Q8 13 3 16 Q8 18 0 19',null,ink,1.8);else path('M-5 13 Q0 16 5 13 Q0 24 -5 13',pink,ink,1.3)})
 }
+let kissAt=-100,queued=false;
 function draw(t){
  c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,340,180);c.lineJoin=c.lineCap='round';
  const ease=(a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},arc=(a,b)=>sin(PI*clamp((t-a)/(b-a)));
+ const u=t-kissAt,beat=(a,b)=>ease(kissAt+a,kissAt+b);
+ const kiss=beat(.12,.89)-beat(1.4,2.38),blush=beat(.69,1.12)-beat(2.12,3.37);
+ const rest=ease(17,19.35),wrap=ease(17.35,19.7),nest=rest*(1-kiss);
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
  const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
  const sit=ease(7.62,8.41),seat=ease(7.76,8.56),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
- const leanOffer=arc(3.1,5.5),px=-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
+ const leanOffer=arc(3.1,5.5),px=6*rest-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
  const hopTime=clamp((t-5.19)/.60),hop=4*hopTime*(1-hopTime);
  const dip=3*arc(4.88,5.19)**2+3*arc(5.79,6.13)**2;
- const kx=232-9*(ease(.87,1.35)+ease(1.35,1.83))-3*join-3*leanOffer,ky=164-13*hop;
+ const kx=232-5*rest-9*(ease(.87,1.35)+ease(1.35,1.83))-3*join-3*leanOffer,ky=164-13*hop;
  
  const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
  const drop=(lower+dip+.48*breath)/.45;
- const shoulderX=px+17,shoulderY=py-39+crouch;
- const kHandX=kx-22-14*take+8*give,kHandY=ky-37+lower-4*take+3*give+dip+.48*breath-2*hop;
- const handX=mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
+ const shoulderX=px+17+7*kiss,shoulderY=py-39+crouch;
+ const kHandX=kx+14*Math.max(rest,kiss)-22-14*take+8*give,kHandY=ky+8*Math.max(rest,kiss)-37+lower-4*take+3*give+dip+.48*breath-2*hop;
+ const handX=6*kiss+mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
  const grip=ease(4.07,4.5);
  const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
  for(const x of [px,kx])oval(x,164,30,4,'#84385426',null);
  // The tail follows the hips with a delayed swing.
- group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1,()=>{
+ group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1-ease(17.35,18.17),()=>{
  const d=new Path2D('M0 0 Q-53 0 -48 -34 Q-46 -49 -35 -38 Q-24 -16 0 -19Z');
  paint(d,fur);c.save();c.clip(d);
  path('M-44 -19 L-26 -30 M-34 -7 L-19 -21 M-17 -1 L-10 -21',null,'#a44324',7);c.restore();paint(d,null,ink)
  });
- group(px,py,0,1,()=>{
+ group(px,py,.31*kiss,1,()=>{
+ if(kiss>0)oval(3,-34,18*kiss,13*kiss,fur,null);
  oval(0,-29+sit*10,24+sit*2,26-sit*6,fur);
  oval(1,-25+sit*9,15,17-sit*4,milk,null);
  for(const d of [-1,1]){
@@ -85,14 +90,15 @@ function draw(t){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
  arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
- group(px+2+lean*5+cuddle*6,py-70+crouch+breath*.9+lean*3,tilt+.035*sin(phase)*steps+.025*breath,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992));
+ const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(22-5*rest)-3*arc(kissAt,kissAt+.35),py-70+crouch+breath*.9+lean*3-4*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.12*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,kiss));
+ if(!cuddle)pandaFace();
  // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
  const stepA=ease(.87,1.35),stepB=ease(1.35,1.83);
- const tip=-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
+ const tip=-.23*nest+.1*kiss-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
  const blinkTime=t>8.8?(t-8.8)%4.65:t-.36;
  const blink=clamp(Math.min(blinkTime/.105,(.32-blinkTime)/.11));
  const joy=ease(5,5.18)-ease(5.84,6.04);
- const eye=Math.round(4*Math.max(blink,joy,arc(7.85,8.42)));
+ const eye=Math.round(4*Math.max(rest,beat(.55,.86)-beat(1.68,2.17),blink,joy,arc(7.85,8.42)));
  const sprite=images.idle;
  function piece(mask){
  c.save();c.clip(new Path2D(mask));c.drawImage(sprite,0,0,252,287,0,0,252,287);c.restore()
@@ -126,13 +132,40 @@ function draw(t){
  if(eye&&images.blink!==sprite){
  for(const x of [88,161])c.drawImage(images.blink,eye*252+x-10,110,20,20,x-10,110,20,20)
  }
+ if(blush>0)for(const x of [75,175]){
+ c.save();c.globalAlpha=blush*.77;oval(x,138,13,5.6,'#ff87a5',null);
+ for(let i=-1;i<=1;i++)arm(x+5*i,136,x+5*i-2,140,'#ef547a',1,'#ff98b1');
+ c.restore()
+ }
  })
  });
- bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3));
+ if(cuddle)pandaFace();
+ bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+.86*Math.max(kiss,rest));
  oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
  oval(kHandX,kHandY,6.7,6.6,'white','#130f12',1.9);
  for(let j=0;j<6;j++){
  let u=clamp((t-4.6-j*.14)/1.55);if(u>0&&u<1)heart(172+(j%2?1:-1)*(10+j*4)*u,102-79*u,.56*sin(PI*u),.2*sin(j))
+ }
+ // Sweep the striped tail across their laps, starting at the hip.
+ if(wrap>0){
+ const v=ease(17.58,19.7),length=120*v;
+ const tailPoint=q=>[px-20+length*q,151+12*sin(q*PI)*v-12*q**4*v+1.2*sin(2*t-q*3)*q];
+ const stripe=(a,b,w,color)=>{
+ c.beginPath();
+ for(let j=0;j<=28;j++){const p=tailPoint(mix(a,b,j/28));c.lineTo(...p)}
+ c.lineWidth=w;c.strokeStyle=color;c.stroke()
+ };
+ const width=18*ease(17.58,18.33);
+ if(width>0){
+ stripe(0,1,width*1.18,ink);stripe(0,1,width,fur);
+ c.lineCap='butt';
+ for(let j=0;j<4;j++)stripe(.06+j*.24,.17+j*.24,width,'#ac4829');
+ c.lineCap='round'
+ }
+ }
+ if(u>.82&&u<2.7)for(let i=0;i<3;i++){
+ const q=clamp((u-.82-i*.16)/1.48);
+ if(q>0&&q<1)heart(184+(i-1)*26*q,89-74*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
  }
  if(t>8.15)heart(170,56-25*ease(8.15,9.24)+2*sin(t*2.5),ease(8.15,8.82)*(1+.06*sin(t*5)));
 }
@@ -141,7 +174,7 @@ let time=0,last=0,frame=0,visible=false,ready=false,restarting=false;
 const still=()=>reduce.matches||document.documentElement.classList.contains('still');
 function tick(now){
  time+=last?Math.min(.06,(now-last)/1000):0;
- last=now;draw(time);frame=requestAnimationFrame(tick);
+ last=now;if(queued&&time>=9.2){kissAt=time;queued=false}draw(time);frame=requestAnimationFrame(tick);
 }
 function sync(){
  cancelAnimationFrame(frame);last=0;
@@ -181,11 +214,70 @@ function tap(e){
  h.style.cssText='--start:'+(x+i*6-7)+'px;--drift:'+i*16+'px;--rot:'+i*12+'deg;--color:'+(i%2?'#f681aa':'#d44272')+';--size:'+(18-Math.abs(i)*3)+'px;animation-delay:'+Math.abs(i)*.06+'s';
  stage.append(h);setTimeout(()=>h.remove(),1100);
  }
+ if(!e.detail||x>rect.width*.19&&x<rect.width*.81){
+   if(time<9.2)queued=true;
+   else if(time-kissAt>2.5)kissAt=time;
+   return
+ }
  if(time>=9.2){
  restarting=true;rig.classList.remove('ready');sync();
- setTimeout(()=>{time=0;restarting=false;sync()},270);
+ setTimeout(()=>{time=0;kissAt=-100;queued=false;restarting=false;sync()},270);
  }
 }
 canvas.addEventListener('click',tap);
 canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)canvas.click()}});
+})();
+
+// On the 24th in Switzerland, 24 petals drift into a heart above the CD.
+(()=>{
+ const disc=document.querySelector('.album-stage');
+ if(!disc||!disc.animate)return;
+ const day=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Zurich',day:'numeric',month:'numeric',year:'numeric'});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let played='',shown=false,layer,timer;
+ const clear=()=>{clearTimeout(timer);layer?.remove();layer=null};
+ function checkDate(){
+   const date=day.format(new Date());
+   if(reduced.matches||document.documentElement.classList.contains('still')||document.hidden||!shown||!date.startsWith('24/')){
+     clear();return
+   }
+   if(played===date)return;
+   played=date;
+   layer=document.createElement('div');
+   layer.setAttribute('aria-hidden','true');
+   layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:12;overflow:visible';
+   disc.append(layer);
+   const w=disc.clientWidth,h=disc.clientHeight,r=Math.min(w,h)/37;
+   // Sample along the perimeter so petals also have space at the two cusps.
+   const points=[];let length=0;
+   for(let j=0;j<=240;j++){
+     const a=j*Math.PI/120,x=16*Math.sin(a)**3*r,y=(-13*Math.cos(a)+5*Math.cos(2*a)+2*Math.cos(3*a)+Math.cos(4*a)-1)*r;
+     if(j)length+=Math.hypot(x-points[j-1].x,y-points[j-1].y);
+     points.push({x,y,length});
+   }
+   for(let i=0;i<24;i++){
+     const p=document.createElement('i'),a=i*Math.PI/12,swirl=Math.sin(7*a);
+     const {x,y}=points.find(p=>p.length>=length*i/24);
+     const hue=['#ed477b','#fa7994','#d6265e','#ff96b4'][i%4];
+     p.style.cssText='position:absolute;top:50%;left:50%;width:20px;height:17px;margin:-9px -10px;border-radius:80% 22% 75% 32%;background:radial-gradient(ellipse at 85% 15%,#ffe5eb,'+hue+' 66%,#aa194d);box-shadow:inset 1px 1px 2px #fff9,0 2px 4px #ae315743';
+     layer.append(p);
+     const pose=(u,v,d,k)=>'translate3d('+u+'px,'+v+'px,0) rotate('+d+'deg) scale('+k+')';
+     const rot=i*15-45;
+     p.animate([
+       {transform:pose(w*.45*swirl,-h*.72,rot-210,.3),opacity:0},
+       {transform:pose(x+42*swirl,y-h*.19,rot-65,.9),opacity:1,offset:.23},
+       {transform:pose(x,y,rot,1),opacity:1,offset:.39},
+       {transform:pose(x*1.07,y*1.07,rot+9,1.13),opacity:1,offset:.49},
+       {transform:pose(x,y,rot,1),opacity:1,offset:.61},
+       {transform:pose(x+40*swirl,y+h*.34,rot+105,.88),opacity:.92,offset:.81},
+       {transform:pose(x-25*swirl,h*.85,rot+244,.45),opacity:0}
+     ],{duration:4850,delay:250+220*(1+swirl),fill:'both',easing:'ease-in-out'})
+   }
+   timer=setTimeout(clear,5700)
+ }
+ new IntersectionObserver(entries=>{shown=entries.at(-1).intersectionRatio>.34;checkDate()},{threshold:[0,.35]}).observe(disc);
+ document.addEventListener('visibilitychange',checkDate);
+ new MutationObserver(checkDate).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ reduced.addEventListener('change',checkDate);
+ setInterval(()=>{if(shown&&!document.hidden)checkDate()},60000)
 })();
