@@ -46,32 +46,36 @@ function draw(t){
  const ease=(a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},arc=(a,b)=>sin(PI*clamp((t-a)/(b-a)));
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
  const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
- const sit=ease(7.62,8.32),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
+ const sit=ease(7.62,8.41),seat=ease(7.76,8.56),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
  const leanOffer=arc(3.1,5.5),px=-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
  const kx=211+3*ease(1,1.8)-3*join-3*leanOffer,ky=164-arc(6.45,7.52)*3;
- const crouch=13*sit+3*arc(7.56,8.03),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
+ const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
  const shoulderX=px+17,shoulderY=py-39+crouch;
- const kHandX=kx-22-14*take+8*give,kHandY=ky-37+crouch-4*take+3*give;
- const handX=mix(px+27+21*offer,px+23,give),handY=py-38+crouch-6*offer+9*give+sin(phase)*2*steps;
+ const kHandX=kx-22-14*take+8*give,kHandY=ky-37+lower-4*take+3*give;
+ const handX=mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
  const grip=ease(4.07,4.5);
  const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
  for(const x of [px,kx])oval(x,164,30,4,'#84385426',null);
  // The tail follows the hips with a delayed swing.
- group(px-14,py-15,-.24+.13*sin(t*3)+steps*.11*cos(phase),1,()=>{
+ group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1,()=>{
  const d=new Path2D('M0 0 Q-53 0 -48 -34 Q-46 -49 -35 -38 Q-24 -16 0 -19Z');
  paint(d,fur);c.save();c.clip(d);
  path('M-44 -19 L-26 -30 M-34 -7 L-19 -21 M-17 -1 L-10 -21',null,'#a44324',7);c.restore();paint(d,null,ink)
  });
  group(px,py,0,1,()=>{
- oval(0,-29+sit*6,24,26-sit*5,fur);
- oval(1,-25+sit*5,15,17-sit*3,milk,null);
+ oval(0,-29+sit*10,24+sit*2,26-sit*6,fur);
+ oval(1,-25+sit*9,15,17-sit*4,milk,null);
  for(const d of [-1,1]){
  const step=d*sin(phase)*steps,lift=Math.max(0,d*cos(phase))*steps;
- group(d*(11+sit*5)+step*7,-7-lift*6,step*.26,1,()=>{
- oval(0,-3,9,10,dark);oval(1,1,9,5.5,dark,ink,1.4);
- if(sit>.05)oval(0,-3,5*sit,4*sit,'#ef9c89',null)
+ group(d*(11+sit*7)+step*7,-7-lift*6-sit,step*.26+d*.32*sit,1,()=>{
+ oval(0,-3+sit,9+sit,10+sit,dark);
+ if(sit<1){c.globalAlpha=1-sit;oval(1,1,9,5.5,dark,ink,1.4);c.globalAlpha=1}
+ if(sit>0){
+ oval(0,1,5*sit,4*sit,'#ef9c89',null);
+ for(const p of [-1,0,1])oval(4.5*p,-6+Math.abs(p)*1.5,1.55*sit,1.8*sit,'#ffc6af',null)
+ }
  })}
- group(-18,-35+crouch,-.34+.3*steps*cos(phase),1,()=>oval(0,5,7,12,dark))
+ group(-18+5*sit,-35+crouch-4*sit,-.34-.6*sit+.3*steps*cos(phase),1,()=>oval(0,5,7,12-3*sit,dark))
  });
  function arm(x,y,u,v,color,w,border){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
@@ -83,13 +87,20 @@ function draw(t){
  const [count,fps,base]={idle:[60,24,0],walk:[36,24,t<2?1:6.45],happy:[26,26,5],curious:[32,24,2],blink:[10,22,8.9+4.6*Math.floor((t-8.9)/4.6)]}[state];
  const i=Math.floor((t-base)*fps)%count,src=images[state],sx=i%8*252,sy=Math.floor(i/8)*287;
  group(kx,ky,0,.45,()=>{
- if(sit>0)oval(0,-20,53*sit,18*sit,"#38303a","#151019",4* sit);
- if(sit>0)for(const d of [-1,1]){
- group(d*(42+sit*8),-24,d*.25,sit,()=>{oval(0,0,23,21,'#353036','#100e11',4);oval(0,5,17,10,'#665b64','#141016',3)})}
- c.globalAlpha=1-sit;c.drawImage(src,sx,sy+223,252,50,-126,-50+crouch/.45,252,50-crouch/.45);
- c.globalAlpha=1;c.drawImage(src,sx,sy,252,224,-126,-273+crouch/.45,252,224)
+ const drop=lower/.45;
+ // Keep the shoes at floor height while the knees bend, then tip the toes outward.
+ if(!seat)c.drawImage(src,sx,sy+223,252,50,-126,-50+drop,252,50-drop);
+ else {
+ if(seat>.4)oval(0,-17,30,(seat-.4)*21,"#27212b","#141015",2*(seat-.4));
+ c.drawImage(src,sx,sy+223,252,18,-126,-50+drop*.55,252,18);
+ for(const d of [-1,1]){
+ group(d*(21+14*seat),-16+1*seat,d*.56*seat,1,()=>{
+ c.drawImage(src,sx+(d<0?80:126),sy+240,46,33,-23,-17,46,33)
+ })}
+ }
+ c.drawImage(src,sx,sy,252,224,-126,-273+drop,252,224);
  });
- if(take>0)arm(kx-22,ky-37+crouch,kHandX,kHandY,'white',10,'#171115');
+ if(take>0)arm(kx-22,ky-37+lower,kHandX,kHandY,'white',10,'#171115');
  bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3));
  oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
  if(take>0)oval(kHandX+1,kHandY,6.7*take,6.6*take,'white','#130f12',1.7*take);
