@@ -1,0 +1,6 @@
+Pixel Life - Hello Kitty browser edition
+
+An unofficial, personal-use fan project based on the user's existing Pixel Life V4 character artwork.
+Hello Kitty is a protected property of its respective rights holders. This package is not affiliated with or endorsed by Sanrio. For redistribution or publication, obtain appropriate rights and permissions.
+
+No tracking, no remote requests, no user-account access, no purchase functionality.

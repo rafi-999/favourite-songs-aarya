@@ -1,0 +1,11 @@
+#pixel-life-stage{position:relative;isolation:isolate;width:min(100%,340px);height:180px;margin:8px auto 0;overflow:hidden;display:block;contain:layout paint}
+#pixel-life-stage::before{content:"";position:absolute;inset:auto 8% 10px;height:48px;background:radial-gradient(ellipse,#b8557920,transparent 70%);pointer-events:none}
+#pixel-life-rig{position:absolute;bottom:13px;left:0;width:clamp(90px,29vw,122px);aspect-ratio:252/287;transform:translate3d(var(--x,0px),0,0);opacity:0;transition:opacity .25s ease}
+#pixel-life-rig.ready{opacity:1}
+#pixel-life-rig::before{content:"";position:absolute;left:24%;right:24%;bottom:1%;height:7px;border-radius:50%;background:#91365525;filter:blur(3px);z-index:-1}
+#pixel-life-character{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:scaleX(var(--facing,1))}
+#pixel-life-character:focus-visible{outline:2px solid #b03661;outline-offset:2px;border-radius:22px}
+.pet-heart{position:absolute;bottom:55px;left:0;font-size:var(--size);line-height:1;color:var(--color);pointer-events:none;animation:pet-heart-rise .82s ease-out forwards;z-index:2;will-change:transform,opacity}
+@keyframes pet-heart-rise{0%{opacity:0;transform:translate3d(var(--start),4px,0) scale(.55)}16%{opacity:1}100%{opacity:0;transform:translate3d(calc(var(--start) + var(--drift)),-96px,0) rotate(var(--rot)) scale(1.2)}}
+html.still .pet-heart{display:none}
+@media(prefers-reduced-motion:reduce){#pixel-life-rig{transition:none}.pet-heart{display:none}}
