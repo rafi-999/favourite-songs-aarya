@@ -5,7 +5,7 @@ stage.style.cssText='height:auto;aspect-ratio:340/180;width:min(100%,380px)';
 rig.style.cssText='inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none';
 canvas.width=1020;canvas.height=540;
 canvas.style.cssText='transform:none;position:relative;background:linear-gradient(transparent,transparent)';
-canvas.setAttribute('aria-label','Rafi and Aarya • Tap the couple for a kiss or the space beside them to replay');
+canvas.setAttribute('aria-label','Rafi and Aarya • Tap for a kiss, double tap for a kiss back, tap beside them for another gift');
 const style=document.createElement('style');style.textContent='#pixel-life-rig:before,#pixel-life-stage:before{display:none}';document.head.append(style);
 const {sin,cos,PI}=Math,TAU=2*PI,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,x)=>a+(b-a)*x;
 const ink='#401d20',fur='#f1823d',dark='#663127',milk='#fff2dc',pink='#ea477d';
@@ -54,13 +54,64 @@ function head(happy,blink,k){
  c.fillStyle=pink;c.fill();c.strokeStyle=ink;c.lineWidth=1.4;c.stroke();
  })
 }
+let present=0,returning=false,firstTap=-10;
+function chooseGift(){
+ try{
+   const bag=JSON.parse(localStorage.getItem('arq-gift-bag')||'[]');
+   const choices=Array.isArray(bag)&&bag.length&&bag.every(i=>[0,1,2,3].includes(i))?bag:[0,1,2,3];
+   const last=Number(localStorage.getItem('arq-last-gift')??-1);
+   const options=choices.length===4?choices.filter(i=>i!==last):choices;
+   present=options[Math.floor(Math.random()*options.length)];
+   localStorage.setItem('arq-last-gift',String(present));
+   localStorage.setItem('arq-gift-bag',JSON.stringify(choices.filter(i=>i!==present)));
+ }catch{present=(present+1+Math.floor(Math.random()*3))%4}
+}
+function gift(x,y,r,lap){
+ if(!present)return bloom(x,y,r);
+ group(x,y,r*.28,1-.22*lap,()=>{
+ if(present===1){
+   // Plush with a pink romper, stitched hem and matching bow.
+   for(const d of [-1,1]){
+     oval(8*d,2,5,4,'white','#4f2431',1.3);
+     oval(10*d,-6,4,5,'white','#4f2431',1.3)
+   }
+   oval(0,-5,9,9,'#ff87b3','#4f2431',1.3);
+   heart(0,-5,.34);
+   c.drawImage(images.idle,30,27,194,137,-18,-34,36,25.4);
+ }else if(present===2){
+   const red='#dd233a';
+   oval(0,-18,16,4,'#91242d',ink,1.4);
+   for(const [a,b,h] of [[-10,-23,.6],[7,-24,-.45],[-2,-20,.15]]){
+     group(a,b,h,1,()=>{
+       oval(0,-7,2.6,4,milk,ink,1);
+       path('M-3 -6Q-7 -6 -6 -1Q-11 6 -3 8Q5 12 7 4Q9 -2 3 -4Z','#ef9537','#803817',1.4);
+       for(let j=0;j<4;j++)oval(j*2-4,j%2*3,1,1,'#ffce69',null)
+     })
+   }
+   path('M-16 -18Q0 -14 16 -18L12 5Q0 9 -12 5Z','#fff8e7',ink,1.4);
+   for(const d of [-1,1])group(0,0,0,1,()=>{c.scale(d,1);path('M9 -16L15 -17L11.5 5L7 6Z',red,null)});
+   c.fillStyle='#401723';c.font='italic 900 9px serif';c.textAlign='center';c.fillText('KFC',0,-3,19)
+ }else{
+   path('M-17 -16L-4 6H4L17 -16L0 -23Z','#ffe2b0','#9b4959',1.25);
+   path('M-16 -15L3 1L16 -15L1 -10Z','#fff8e8',null);
+   for(const d of [-1,1])group(0,0,0,1,()=>{c.scale(d,1);path('M2 -12Q9 -35 19 -27Q17 -16 2 -12','#6fac76','#356b47',1.1)});
+   for(const [a,b,f] of [[-9,-24,'#f24979'],[0,-30,'#ffabc7'],[10,-23,'#ff648d'],[-3,-20,'#ff819b'],[5,-17,'#fff2ce']]){
+     group(a,b,a,1,()=>{
+       for(let j=0;j<5;j++)group(0,0,j*TAU/5,1,()=>oval(0,3.5,3,3.2,f,'#a6385b',.85));
+       oval(0,0,2.5,2.5,'#ffcb52','#bc6636',.8)
+     })
+   }
+   path('M0 -2Q-12 -10 -8 -1Q-6 3 0 -2Q11 4 8 -5Q7 -8 0 -2','#ff6496','#97294a',1)
+ }
+ })
+}
 let kissAt=-100,queued=false;
 function draw(t){
  c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,340,180);c.lineJoin=c.lineCap='round';
  const ease=(a,b)=>{let u=clamp((t-a)/(b-a));return u*u*(3-2*u)},arc=(a,b)=>sin(PI*clamp((t-a)/(b-a)));
  const u=t-kissAt,beat=(a,b)=>ease(kissAt+a,kissAt+b);
- const kiss=beat(.18,.96)-beat(1.37,2.32),blush=beat(.86,1.34)-beat(2.22,3.2);
- const turn=beat(.05,.85)-beat(1.48,2.46),snuggle=beat(.67,1.05)-beat(1.49,2.13);
+ const reach=beat(.18,.96)-beat(1.37,2.32),back=returning?reach:0,kiss=reach-back,blush=beat(.86,1.34)-beat(2.22,3.2);
+ const turn=returning?0:beat(.05,.85)-beat(1.48,2.46),snuggle=beat(.67,1.05)-beat(1.49,2.13);
  const tuck=beat(.06,.83)-beat(1.62,2.5);
  const rest=ease(17,19.35),nest=rest*(1-tuck);
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
@@ -74,7 +125,7 @@ function draw(t){
  const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
  const drop=(lower+dip+.48*breath)/.45;
  const shoulderX=px+17+7*kiss,shoulderY=py-39+crouch;
- const kHandX=kx+14*rest+(17-14*rest)*tuck-22-14*take+8*give,kHandY=ky+8*rest+2*tuck-37+lower-4*take+3*give+dip+.48*breath-2*hop;
+ const shift=present?23:14,kHandX=kx+shift*rest+((present?23:17)-shift*rest)*tuck-22-14*take+8*give,kHandY=ky+8*rest+2*tuck-37+lower-4*take+3*give+dip+.48*breath-2*hop;
  const handX=6*kiss+mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
  const grip=ease(4.07,4.5);
  const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
@@ -105,11 +156,11 @@ function draw(t){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
  arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
- const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
- if(!cuddle)pandaFace();
+ const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2-3*back,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
+ if(!cuddle||returning)pandaFace();
  // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
  const stepA=ease(.87,1.35),stepB=ease(1.35,1.83);
- const tip=-.23*nest+.16*snuggle-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
+ const tip=-.23*nest+(returning?-.31:.16)*snuggle-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
  const blinkTime=t>8.8?(t-8.8)%4.65:t-.36;
  const blink=clamp(Math.min(blinkTime/.105,(.32-blinkTime)/.11));
  const joy=ease(5,5.18)-ease(5.84,6.04);
@@ -141,7 +192,7 @@ function draw(t){
  path('M81 164 L101 151 H150 L171 164 L150 170 H100Z','#ffc1d5','#130f12',3);
  piece('M85 160 L108 164 H144 L166 160 L184 170 L160 186 L162 195 L185 217 L159 226 Q126 234 93 226 L68 216 L90 195 L91 185 L71 170 Z');
  // Pivot at the collar. Only the eyes change frame during a blink.
- group(126,159,tip,1,()=>{
+ group(126-(19-15*rest)*back,159+7*back,tip,1,()=>{
  c.translate(-126,-159);
  piece('M0 0 H252 V166 H190 V149 Q172 160 152 163 Q126 168 100 163 Q80 160 62 149 V166 H0Z');
  if(eye&&images.blink!==sprite){
@@ -154,8 +205,15 @@ function draw(t){
  }
  })
  });
- if(cuddle)pandaFace();
- bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+.86*rest+(1.57-.86*rest)*tuck);
+ if(cuddle&&!returning)pandaFace();
+ if(back>0){
+   const cheek=px+33-3*back;
+   c.save();c.globalAlpha=back;
+   oval(cheek-5,121,5.4,2.6,'#ff7a84',null);
+   heart(cheek,116,.44*back,-.32);c.restore()
+ }
+ const lap=Math.max(tuck,rest),presentOffset=present===2?-2+5*lap:present===1?1+4*lap:present===3?3+2*lap:0;
+ gift(fx+(present===2?10*(1-2*grip)+20*lap:0),fy+presentOffset,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+1.36*rest+(1.57-1.36*rest)*tuck,lap);
  oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
  oval(kHandX,kHandY,6.7,6.6,'white','#130f12',1.9);
  for(let j=0;j<6;j++){
@@ -163,20 +221,22 @@ function draw(t){
  }
  if(u>.94&&u<2.8)for(let i=0;i<3;i++){
  const q=clamp((u-.94-i*.16)/1.48);
- if(q>0&&q<1)heart(183-5*rest+(i-1)*23*q,83-66*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
+ if(q>0&&q<1)heart((returning?157:183)-5*rest+(i-1)*23*q,83-66*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
  }
  if(t>8.15)heart(170,56-25*ease(8.15,9.24)+2*sin(t*2.5),ease(8.15,8.82)*(1+.06*sin(t*5)));
 }
 // Playback
+let chosen=false;
 let time=0,last=0,frame=0,visible=false,ready=false,restarting=false;
 const still=()=>reduce.matches||document.documentElement.classList.contains('still');
 function tick(now){
  time+=last?Math.min(.06,(now-last)/1000):0;
- last=now;if(queued&&time>=9.2){kissAt=time;queued=false}draw(time);frame=requestAnimationFrame(tick);
+ last=now;if(queued&&time>=9.2&&time-firstTap>=.32){kissAt=time;queued=false}draw(time);frame=requestAnimationFrame(tick);
 }
 function sync(){
  cancelAnimationFrame(frame);last=0;
  if(!ready||!visible||document.hidden||restarting)return;
+ if(!chosen){chooseGift();chosen=true}
  if(still())draw(10);else frame=requestAnimationFrame(tick);
  rig.classList.add('ready');
 }
@@ -213,13 +273,13 @@ function tap(e){
  stage.append(h);setTimeout(()=>h.remove(),1100);
  }
  if(!e.detail||x>rect.width*.19&&x<rect.width*.81){
-   if(time<9.2)queued=true;
-   else if(time-kissAt>3.2)kissAt=time;
+   if(queued&&time-firstTap<=.32){returning=true;firstTap=-10}
+   else if(time-kissAt>3.2){queued=true;returning=false;firstTap=time}
    return
  }
  if(time>=9.2){
  restarting=true;rig.classList.remove('ready');sync();
- setTimeout(()=>{time=0;kissAt=-100;queued=false;restarting=false;sync()},270);
+ setTimeout(()=>{time=0;chooseGift();returning=false;firstTap=-10;kissAt=-100;queued=false;restarting=false;sync()},270);
  }
 }
 canvas.addEventListener('click',tap);
