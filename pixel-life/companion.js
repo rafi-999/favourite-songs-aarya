@@ -113,8 +113,6 @@ function draw(t){
  const reach=beat(.18,.96)-beat(1.37,2.32),back=returning?reach:0,kiss=reach-back,blush=beat(.86,1.34)-beat(2.22,3.2);
  const turn=returning?0:beat(.05,.85)-beat(1.48,2.46),snuggle=beat(.67,1.05)-beat(1.49,2.13);
  const tuck=beat(.06,.83)-beat(1.62,2.5);
- const listen=(ease(10.3,11.25)-ease(16.5,17.6))*(1-tuck);
- const sway=.085*sin((t-10.3)*PI*1.56)*listen;
  const rest=ease(17,19.35),nest=rest*(1-tuck);
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
  const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
@@ -158,15 +156,15 @@ function draw(t){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
  arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
- const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2-3*back,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+sway+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
+ const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2-3*back,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
  if(!cuddle||returning)pandaFace();
  // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
  const stepA=ease(.87,1.35),stepB=ease(1.35,1.83);
- const tip=sway-.23*nest+(returning?-.31:.16)*snuggle-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
+ const tip=-.23*nest+(returning?-.31:.16)*snuggle-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
  const blinkTime=t>8.8?(t-8.8)%4.65:t-.36;
  const blink=clamp(Math.min(blinkTime/.105,(.32-blinkTime)/.11));
  const joy=ease(5,5.18)-ease(5.84,6.04);
- const eye=Math.round(4*Math.max(rest,listen,beat(.7,.91)-beat(1.68,2.04),blink,joy,arc(7.85,8.42)));
+ const eye=Math.round(4*Math.max(rest,beat(.7,.91)-beat(1.68,2.04),blink,joy,arc(7.85,8.42)));
  const sprite=images.idle;
  function piece(mask){
  c.save();c.clip(new Path2D(mask));c.drawImage(sprite,0,0,252,287,0,0,252,287);c.restore()
@@ -224,31 +222,6 @@ function draw(t){
  if(u>.94&&u<2.8)for(let i=0;i<3;i++){
  const q=clamp((u-.94-i*.16)/1.48);
  if(q>0&&q<1)heart((returning?157:183)-5*rest+(i-1)*23*q,83-66*q,(i===1?.9:.54)*sin(q*PI),.25*(i-1))
- }
- // One pair of wired earbuds, shared between the two characters.
- if(listen>.001){
-   c.save();c.globalAlpha=listen;
-   const left=px-30, right=kx+33,ly=105-30*sway,ry=93+32*sway;
-   const cable='M'+left+' '+ly+' Q'+(left-9)+' 157 115 165 Q157 177 170 150 Q212 184 241 152 Q'+(right+14)+' 135 '+right+' '+ry;
-   path(cable,null,'#864060',3.2);path(cable,null,'#fff3fb',1.8);
-   for(const [x,y,d] of [[left,ly,-1],[right,ry,1]])group(x,y,d*.23,1,()=>{
-     oval(0,5,2.5,7,'#fff7fb','#87364e',1.2);
-     oval(0,0,6.5,5.5,'#fff7fb','#87364e',1.35);heart(0,.6,.37)
-   });
-   group(170,150,.08*sway,1,()=>{
-     path('M-7 -12H7Q10 -12 10 -9V10Q10 13 7 13H-7Q-10 13 -10 10V-9Q-10 -12 -7 -12','#ff94b1','#6f2949',1.4);
-     path('M-6 -8H6V0H-6Z','#fff3da','#914359',.8);
-     oval(0,6,4,4,'#fff9f1',null);oval(0,6,1.8,1.8,'#fa7299',null)
-   });
-   for(let j=0;j<4;j++){
-     const phase=((t-10)*.46+j*.25)%1,d=j%2?1:-1;
-     c.save();c.globalAlpha=listen*sin(PI*phase);
-     group(170+d*(92+20*phase),102-69*phase,.22*d+.16*sin(t*4+j),.8+phase*.4,()=>{
-       path('M0 0V-13L8 -15V-10L0 -8',j%2?'#ff86b2':'#b487ff','#72244a',1.35);
-       oval(-3,0,3.8,2.7,j%2?'#ff86b2':'#b487ff','#72244a',1.25)
-     });c.restore()
-   }
-   c.restore()
  }
  if(t>8.15)heart(170,56-25*ease(8.15,9.24)+2*sin(t*2.5),ease(8.15,8.82)*(1+.06*sin(t*5)));
 }
