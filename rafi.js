@@ -7,11 +7,11 @@
  greeting.innerHTML=`<img src="rafi.webp" alt="Red panda peeking in from the left"><div role="status"><button type="button" aria-label="Close greeting">×</button><strong>Hello Aarya, this is Rafi!</strong>I love you soo infinitely muuch, forever, and I’m sooo grateful to have you in my life. You’re perfect. <em>Muuuahh ♡</em></div>`;
  const style=document.createElement('style');
  style.textContent=`
- #rafi-hello{top:50%;bottom:auto;transform:translate(-110%,-50%);align-items:center;padding:0 10px 0 0;gap:0;width:min(100%,540px)}
+ #rafi-hello{position:fixed;left:0;top:50%;top:50dvh;bottom:auto;margin:0;transform:translate(-110%,-50%);align-items:center;padding:0 10px 0 0;gap:0;width:min(100%,540px)}
  #rafi-hello.arrived{transform:translate(0,-50%);transition:transform .66s cubic-bezier(.17,.85,.34,1)}
- #rafi-hello img{position:absolute;top:50%;left:-23%;width:60%;max-width:none;transform:translateY(-50%) rotate(68deg);transition:transform .34s ease;filter:drop-shadow(0 4px 6px #7023382b)}
- #rafi-hello.arrived img{transform:translateY(-50%) rotate(89deg);transition:transform .8s cubic-bezier(.25,.8,.38,1.16)}
- #rafi-hello div{margin-left:43%;transform-origin:left 57%;border-radius:32px;min-width:0;padding:22px 17px 19px;line-height:1.4;box-shadow:none;filter:drop-shadow(0 5px 12px #78284630);border:0;background:#fff9f5;transform:scale(.77)}
+ #rafi-hello img{position:absolute;top:50%;left:-18%;width:52%;max-width:none;transform:translateY(-46%) rotate(35deg);transition:transform .34s ease;filter:drop-shadow(0 4px 6px #7023382b)}
+ #rafi-hello.arrived img{transform:translateY(-46%) rotate(54deg);transition:transform .8s cubic-bezier(.25,.8,.38,1.16)}
+ #rafi-hello div{margin-left:41%;transform-origin:left 57%;border-radius:32px;min-width:0;padding:22px 17px 19px;line-height:1.4;box-shadow:none;filter:drop-shadow(0 5px 12px #78284630);border:0;background:#fff9f5;transform:scale(.77)}
  #rafi-hello.arrived div{transform:scale(1);transition:opacity .22s .42s,transform .32s .42s cubic-bezier(.21,.78,.4,1.18)}
  #rafi-hello div:before{top:49%;left:-11%;width:12%;height:30px;transform:none;bottom:auto;border:0;clip-path:polygon(100% 0,0 100%,100% 76%);background:#fff9f5}
  #rafi-hello strong{padding-right:16px}
