@@ -4,17 +4,21 @@
  greeting.id='rafi-hello';
  greeting.hidden=true;
  greeting.setAttribute('aria-label','A message from Rafi');
- greeting.innerHTML=`<img src="rafi.webp" alt="Waving red panda hugging a heart"><div role="status"><button type="button" aria-label="Close greeting">×</button><strong>Hello Aarya, this is Rafi!</strong>I love you soo infinitely muuch, forever, and I’m sooo grateful to have you in my life. You’re perfect. <em>Muuuahh ♡</em></div>`;
+ greeting.innerHTML=`<img src="rafi.webp" alt="Red panda peeking in from the left"><div role="status"><button type="button" aria-label="Close greeting">×</button><strong>Hello Aarya, this is Rafi!</strong>I love you soo infinitely muuch, forever, and I’m sooo grateful to have you in my life. You’re perfect. <em>Muuuahh ♡</em></div>`;
  const style=document.createElement('style');
  style.textContent=`
- #rafi-hello{top:50%;bottom:auto;transform:translate(-110%,-50%);align-items:center;padding-left:0;gap:9px;width:min(100%,460px)}
- #rafi-hello.arrived{transform:translate(0,-50%)}
- #rafi-hello img{width:36%;margin-left:-10%;transform:rotate(2deg);transition:transform .5s ease-out}
- #rafi-hello.arrived img{transform:rotate(38deg);transition:.72s cubic-bezier(.22,.8,.3,1.18)}
- #rafi-hello div{transform-origin:left center;border-radius:22px;min-width:0}
- #rafi-hello div:before{bottom:calc(50% - 8px)}
- @media(max-width:350px),(max-height:380px){#rafi-hello div{padding:12px;line-height:1.3;font-size:13px}}
- @media(prefers-reduced-motion:reduce){#rafi-hello img,#rafi-hello.arrived img{transition:none}}
+ #rafi-hello{top:50%;bottom:auto;transform:translate(-110%,-50%);align-items:center;padding:0 10px 0 0;gap:0;width:min(100%,540px)}
+ #rafi-hello.arrived{transform:translate(0,-50%);transition:transform .66s cubic-bezier(.17,.85,.34,1)}
+ #rafi-hello img{position:absolute;top:50%;left:-23%;width:60%;max-width:none;transform:translateY(-50%) rotate(68deg);transition:transform .34s ease;filter:drop-shadow(0 4px 6px #7023382b)}
+ #rafi-hello.arrived img{transform:translateY(-50%) rotate(89deg);transition:transform .8s cubic-bezier(.25,.8,.38,1.16)}
+ #rafi-hello div{margin-left:43%;transform-origin:left 57%;border-radius:32px;min-width:0;padding:22px 17px 19px;line-height:1.4;box-shadow:none;filter:drop-shadow(0 5px 12px #78284630);border:0;background:#fff9f5;transform:scale(.77)}
+ #rafi-hello.arrived div{transform:scale(1);transition:opacity .22s .42s,transform .32s .42s cubic-bezier(.21,.78,.4,1.18)}
+ #rafi-hello div:before{top:49%;left:-11%;width:12%;height:30px;transform:none;bottom:auto;border:0;clip-path:polygon(100% 0,0 100%,100% 76%);background:#fff9f5}
+ #rafi-hello strong{padding-right:16px}
+ #rafi-hello button{right:1px;top:1px}
+ @media(max-width:350px),(max-height:380px){#rafi-hello div{margin-left:41%;padding:18px 12px 15px;line-height:1.3;font-size:13px}}
+ @media(max-height:380px){#rafi-hello{width:min(100%,450px)}}
+ @media(prefers-reduced-motion:reduce){#rafi-hello img,#rafi-hello.arrived img,#rafi-hello.arrived div{transition:none}}
  `;
  document.head.append(style);
  document.body.append(greeting);
