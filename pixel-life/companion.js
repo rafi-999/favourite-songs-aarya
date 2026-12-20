@@ -66,9 +66,9 @@ function chooseGift(){
    localStorage.setItem('arq-gift-bag',JSON.stringify(choices.filter(i=>i!==present)));
  }catch{present=(present+1+Math.floor(Math.random()*3))%4}
 }
-function gift(x,y,r,lap){
+function gift(x,y,r){
  if(!present)return bloom(x,y,r);
- group(x,y,r*.28,1-.22*lap,()=>{
+ group(x,y,r,present===3?.86:present===2?.93:.98,()=>{
  if(present===1){
    // Plush with a pink romper, stitched hem and matching bow.
    for(const d of [-1,1]){
@@ -115,7 +115,7 @@ function draw(t){
  const tuck=beat(.06,.83)-beat(1.62,2.5);
  const rest=ease(17,19.35),nest=rest*(1-tuck);
  const walk=clamp((t-.18)/2.72),dist=1-(1-walk)**1.18,phase=dist*TAU*4.5,steps=1-ease(2.52,2.9);
- const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
+ const offer=ease(3.12,4.24),take=ease(3.68,4.27),join=ease(6.45,7.52);
  const sit=ease(7.62,8.41),seat=ease(7.76,8.56),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
  const leanOffer=arc(3.1,5.5),px=6*rest-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
  const hopTime=clamp((t-5.19)/.60),hop=4*hopTime*(1-hopTime);
@@ -125,10 +125,18 @@ function draw(t){
  const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
  const drop=(lower+dip+.48*breath)/.45;
  const shoulderX=px+17+7*kiss,shoulderY=py-39+crouch;
- const shift=present?23:14,kHandX=kx+shift*rest+((present?23:17)-shift*rest)*tuck-22-14*take+8*give,kHandY=ky+8*rest+2*tuck-37+lower-4*take+3*give+dip+.48*breath-2*hop;
- const handX=6*kiss+mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
- const grip=ease(4.07,4.5);
- const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
+ // Both paws follow a shared grip during the handoff. Keep the object upright.
+ const pass=ease(4.34,5.12),secure=ease(5.92,7.32),hug=ease(6.12,7.36);
+ const span=[3,11,14,7][present],carry=present===2?38:35;
+ const fx=mix(mix(px+carry,170,offer),kx-32+32*secure,pass);
+ const baseY=ky+lower+dip+.48*breath;
+ const fy=mix(py-27+1.4*steps*sin(phase-.35)-5*offer,baseY-28+4*secure-2*hop,pass)
+   -2.8*arc(3.12,4.24)**2-2*arc(4.34,5.12)**2+1.2*arc(5.92,7.32)**2;
+ const withdraw=ease(4.30,5.06);
+ const handX=mix(fx-span,px+23-12*sit+6*kiss,withdraw);
+ const handY=mix(fy,py-35+crouch-2*sit,withdraw)-3*arc(4.34,5.17)**2;
+ const kHandX=mix(kx-22,fx+span,take)-(2*span+2)*ease(6.26,7.28);
+ const kHandY=mix(baseY-37,fy,take)+(present?7:2)*arc(6.26,7.28)**2-1.5*arc(3.68,4.27)**2;
  for(const x of [px,kx])oval(x,164,30,4,'#84385426',null);
  // The tail follows the hips with a delayed swing.
  group(px-14,py-15+6*sit,-.24-.17*sit+.13*sin(t*3)*(1-.75*sit)+steps*.11*cos(phase),1,()=>{
@@ -155,7 +163,13 @@ function draw(t){
  function arm(x,y,u,v,color,w,border){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w+3;c.strokeStyle=border;c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke()
  }
- arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
+ // A curved elbow relaxes as the paw reaches forward.
+ const bend=6*(1-offer+withdraw);
+ for(const [colour,width] of [[ink,14],[dark,11]]){
+   c.beginPath();c.moveTo(shoulderX,shoulderY);
+   c.quadraticCurveTo((handX+shoulderX)/2,(handY+shoulderY)/2+bend,handX,handY);
+   c.lineWidth=width;c.strokeStyle=colour;c.stroke()
+ }
  const pandaFace=()=>group(px+2+lean*5+cuddle*6+kiss*(14-11*rest)-2*arc(kissAt,kissAt+.43)**2-3*back,py-70+crouch+breath*.9+lean*3+2*kiss+nest*1.5,tilt+.035*sin(phase)*steps+.025*breath-.17*kiss+.055*nest,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992,turn));
  if(!cuddle||returning)pandaFace();
  // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
@@ -183,9 +197,9 @@ function draw(t){
  if(seat>.4)oval(0,-17,29,(seat-.4)*19,'#27212b','#141015',2*(seat-.4));
  });
  const topY=ky+lower+dip+.48*breath-1.6*sin(PI*(stepA+stepB))**2;
- const rightX=kx+22+hop*8,rightY=topY-37-12*hop-3*arc(1.8,3.35);
+ const rightX=mix(kx+22+hop*8,fx+span+3,hug),rightY=mix(topY-37-12*hop-3*arc(1.8,3.35),fy-1,hug);
  arm(kx+18,topY-43,rightX,rightY,'#fff',11,'#100c0e');
- oval(rightX,rightY,6.45,6.45,'#fff','#100c0e',1.6);
+
  arm(kx-18,topY-43,kHandX,kHandY,'#fff',10,'#100c0e');
  group(kx,topY,0,.45,()=>{
  c.translate(-126,-273);
@@ -212,10 +226,12 @@ function draw(t){
    oval(cheek-5,121,5.4,2.6,'#ff7a84',null);
    heart(cheek,116,.44*back,-.32);c.restore()
  }
- const lap=Math.max(tuck,rest),presentOffset=present===2?-2+5*lap:present===1?1+4*lap:present===3?3+2*lap:0;
- gift(fx+(present===2?10*(1-2*grip)+20*lap:0),fy+presentOffset,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3)+1.36*rest+(1.57-1.36*rest)*tuck,lap);
- oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
+ const rock=.055*steps*sin(phase-.3)+.035*breath+.07*arc(3.1,4.4)**2-.09*arc(4.4,5.7)**2;
+ const angle=present===0?rock+.24-.49*pass+.68*secure:rock*(present===2?.32:1);
+ gift(fx,fy+(present===1?1:0),angle);
+ oval(handX-1,handY,6.7,6.4,dark,ink,1.5);
  oval(kHandX,kHandY,6.7,6.6,'white','#130f12',1.9);
+ oval(rightX,rightY,6.45,6.45,'#fff','#100c0e',1.6);
  for(let j=0;j<6;j++){
  let u=clamp((t-4.6-j*.14)/1.55);if(u>0&&u<1)heart(172+(j%2?1:-1)*(10+j*4)*u,102-79*u,.56*sin(PI*u),.2*sin(j))
  }
