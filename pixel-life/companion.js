@@ -48,10 +48,14 @@ function draw(t){
  const offer=ease(3.12,4.24),take=ease(3.68,4.27),give=ease(4.45,5.25),join=ease(6.45,7.52);
  const sit=ease(7.62,8.41),seat=ease(7.76,8.56),cuddle=ease(8.25,9.12),breath=sin(t*2.35);
  const leanOffer=arc(3.1,5.5),px=-58+182*dist+3*join+4*leanOffer,py=164-Math.abs(sin(phase))*3*steps-arc(6.45,7.52)*4-arc(5.12,5.86)*12;
- const kx=211+3*ease(1,1.8)-3*join-3*leanOffer,ky=164-arc(6.45,7.52)*3;
+ const hopTime=clamp((t-5.19)/.60),hop=4*hopTime*(1-hopTime);
+ const dip=3*arc(4.88,5.19)**2+3*arc(5.79,6.13)**2;
+ const kx=232-9*(ease(.87,1.35)+ease(1.35,1.83))-3*join-3*leanOffer,ky=164-13*hop;
+ 
  const crouch=14*sit+1.3*arc(8.17,8.65),lower=15*seat+1.3*arc(8.29,8.8),lean=arc(2.84,4.92),tilt=.14*lean+.095*cuddle;
+ const drop=(lower+dip+.48*breath)/.45;
  const shoulderX=px+17,shoulderY=py-39+crouch;
- const kHandX=kx-22-14*take+8*give,kHandY=ky-37+lower-4*take+3*give;
+ const kHandX=kx-22-14*take+8*give,kHandY=ky-37+lower-4*take+3*give+dip+.48*breath-2*hop;
  const handX=mix(px+27+21*offer,px+23-12*sit,give),handY=py-38+crouch-6*offer+9*give-2*sit+sin(phase)*2*steps;
  const grip=ease(4.07,4.5);
  const fx=mix(handX+2,kHandX-1,grip),fy=mix(handY,kHandY,grip)-arc(4.04,4.52)*2;
@@ -82,28 +86,51 @@ function draw(t){
  }
  arm(shoulderX,shoulderY,handX,handY,dark,11,ink);
  group(px+2+lean*5+cuddle*6,py-70+crouch+breath*.9+lean*3,tilt+.035*sin(phase)*steps+.025*breath,1,()=>head(t>4.53&&t<6.4||t>8.6,sin(t*3.16)>.992));
- // Keep the original PixelLife frames and fold the legs behind the skirt when seated.
- const state=t>5&&t<6?'happy':t>1&&t<1.8||t>6.45&&t<7.52?'walk':t>2&&t<3.33?'curious':t>8.9&&(t-8.9)%4.6<.45?'blink':'idle';
- const [count,fps,base]={idle:[60,24,0],walk:[36,24,t<2?1:6.45],happy:[26,26,5],curious:[32,24,2],blink:[10,22,8.9+4.6*Math.floor((t-8.9)/4.6)]}[state];
- const i=Math.floor((t-base)*fps)%count,src=images[state],sx=i%8*252,sy=Math.floor(i/8)*287;
- group(kx,ky,0,.45,()=>{
- const drop=lower/.45;
- // Keep the shoes at floor height while the knees bend, then tip the toes outward.
- if(!seat)c.drawImage(src,sx,sy+223,252,50,-126,-50+drop,252,50-drop);
- else {
- if(seat>.4)oval(0,-17,30,(seat-.4)*21,"#27212b","#141015",2*(seat-.4));
- c.drawImage(src,sx,sy+223,252,18,-126,-50+drop*.55,252,18);
- for(const d of [-1,1]){
- group(d*(21+14*seat),-16+1*seat,d*.56*seat,1,()=>{
- c.drawImage(src,sx+(d<0?80:126),sy+240,46,33,-23,-17,46,33)
- })}
+ // Articulated cutouts from the uploaded PixelLife artwork. All joints in source pixels.
+ const stepA=ease(.87,1.35),stepB=ease(1.35,1.83);
+ const tip=-.14*arc(1.76,3.56)**2-.065*leanOffer-.075*cuddle+.013*breath;
+ const blinkTime=t>8.8?(t-8.8)%4.65:t-.36;
+ const blink=clamp(Math.min(blinkTime/.105,(.32-blinkTime)/.11));
+ const joy=ease(5,5.18)-ease(5.84,6.04);
+ const eye=Math.round(4*Math.max(blink,joy,arc(7.85,8.42)));
+ const sprite=images.idle;
+ function piece(mask){
+ c.save();c.clip(new Path2D(mask));c.drawImage(sprite,0,0,252,287,0,0,252,287);c.restore()
  }
- c.drawImage(src,sx,sy,252,224,-126,-273+drop,252,224);
+ group(kx,ky,0,.45,()=>{
+ // Each shoe stays planted until its own step. The knees tuck behind the skirt.
+ for(const d of [-1,1]){
+ const progress=d<0?stepA:stepB,lift=sin(PI*progress);
+ const dx=18*((stepA+stepB)/2-progress)/.45+3*leanOffer/.45;
+ const footX=d*(21+14*seat)+dx,footY=-16+2*seat-10*lift-5*hop;
+ arm(d*19,-55+drop*.66,footX,footY-7,'#fff',32,'#110d10');
+ group(footX,footY,d*(.57*seat+.14*lift+.12*hop),1,()=>{
+ c.drawImage(sprite,d<0?82:126,236,44,37,-22,-21,44,37)
+ })
+ }
+ if(seat>.4)oval(0,-17,29,(seat-.4)*19,'#27212b','#141015',2*(seat-.4));
  });
- if(take>0)arm(kx-22,ky-37+lower,kHandX,kHandY,'white',10,'#171115');
+ const topY=ky+lower+dip+.48*breath-1.6*sin(PI*(stepA+stepB))**2;
+ const rightX=kx+22+hop*8,rightY=topY-37-12*hop-3*arc(1.8,3.35);
+ arm(kx+18,topY-43,rightX,rightY,'#fff',11,'#100c0e');
+ oval(rightX,rightY,6.45,6.45,'#fff','#100c0e',1.6);
+ arm(kx-18,topY-43,kHandX,kHandY,'#fff',10,'#100c0e');
+ group(kx,topY,0,.45,()=>{
+ c.translate(-126,-273);
+ path('M81 164 L101 151 H150 L171 164 L150 170 H100Z','#ffc1d5','#130f12',3);
+ piece('M85 160 L108 164 H144 L166 160 L184 170 L160 186 L162 195 L185 217 L159 226 Q126 234 93 226 L68 216 L90 195 L91 185 L71 170 Z');
+ // Pivot at the collar. Only the eyes change frame during a blink.
+ group(126,159,tip,1,()=>{
+ c.translate(-126,-159);
+ piece('M0 0 H252 V166 H190 V149 Q172 160 152 163 Q126 168 100 163 Q80 160 62 149 V166 H0Z');
+ if(eye&&images.blink!==sprite){
+ for(const x of [88,161])c.drawImage(images.blink,eye*252+x-10,110,20,20,x-10,110,20,20)
+ }
+ })
+ });
  bloom(fx,fy,.22*steps*sin(phase)+.29*offer-.64*grip+.06*sin(t*3));
  oval(handX-2,handY+1,6.7,6.4,dark,ink,1.5);
- if(take>0)oval(kHandX+1,kHandY,6.7*take,6.6*take,'white','#130f12',1.7*take);
+ oval(kHandX,kHandY,6.7,6.6,'white','#130f12',1.9);
  for(let j=0;j<6;j++){
  let u=clamp((t-4.6-j*.14)/1.55);if(u>0&&u<1)heart(172+(j%2?1:-1)*(10+j*4)*u,102-79*u,.56*sin(PI*u),.2*sin(j))
  }
@@ -133,7 +160,7 @@ function load(name){
 const preload=new IntersectionObserver(async entries=>{
  if(!entries.some(e=>e.isIntersecting))return;
  preload.disconnect();
- const names=['idle','curious','happy','blink','walk'];
+ const names=['idle','blink'];
  await Promise.all(names.map(load));
  if(!images.idle)return;
  for(const name of names)if(!images[name])images[name]=images.idle;
