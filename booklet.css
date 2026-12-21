@@ -149,6 +149,8 @@ html:has(dialog[open]) .hero *,html:has(dialog[open]) .hero:before,html:has(dial
 .filters button{position:relative;width:46px;height:46px;color:var(--berry);background:var(--surface);border-color:var(--line)}
 .filters button svg,.save-detail svg{width:22px;height:22px}
 .filters .active,.save-detail[aria-pressed=true]{background:var(--cta);color:#fff}
+#saved-count:empty{display:none}
+.filters .filter svg{translate:0 .8px}
 #saved-count:not(:empty){position:absolute;top:-4px;right:-4px;display:grid;place-items:center;background:var(--cta);color:#fff;border:2px solid var(--paper);min-width:21px;height:21px;font-size:10px;font-weight:900;border-radius:16px;padding:0 3px}
 .list-heading{display:flex;align-items:center;gap:6px;justify-content:space-between;color:var(--muted);min-height:44px;border-bottom:1px solid var(--line)}
 .list-heading:has(#notes-only[aria-pressed=true]){position:sticky;top:66px;background:var(--paper);z-index:5}
